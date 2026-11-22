@@ -90,7 +90,7 @@ st.markdown(
     """
 Dieselben **12 Kennzahlen je Lieferroute** wie in der PCA-, Isomap- und LLE-Demo - erzeugt aus wenigen versteckten Faktoren, aber mit **gekrümmter** Struktur, an der die PCA scheiterte.
 **t-SNE** (t-distributed Stochastic Neighbor Embedding) geht einen dritten Weg: Es fragt für jede Tour, **wie wahrscheinlich sie jede andere als Nachbarn wählen würde** (eine Gauß-Verteilung,
-deren Breite die **Perplexity** festlegt), und sucht dann 2-D-Punkte, deren Nachbarschafts-Wahrscheinlichkeiten (mit **schweren Rändern**, Student-t) möglichst gut dazu passen. Gemessen wird der
+deren Breite die **Perplexity** festlegt), und sucht dann 2-D-Punkte, deren Nachbarschafts-Wahrscheinlichkeiten (mit **Heavy Tails**, Student-t) möglichst gut dazu passen. Gemessen wird der
 Unterschied mit der KL-Divergenz, minimiert per Gradientenabstieg. Was dabei gewonnen wird - und was verloren geht: **globale Abstände**, **neue Touren**, Stabilität, Rechenzeit - zeigt die Demo
 direkt gegen PCA, Isomap und LLE. Wie das Verfahren funktioniert, erklärt der aufgeklappte Abschnitt direkt darunter.
 """
@@ -121,7 +121,7 @@ t-SNE (van der Maaten & Hinton, 2008) besteht aus drei Schritten:
 
 1. **Nachbarschafts-Wahrscheinlichkeiten**: für jede Tour eine Gauß-Verteilung über alle anderen Touren - nah heißt hohe Wahrscheinlichkeit. Die Breite wird so gewählt, dass die **Perplexity**
    (die "effektive Zahl der Nachbarn") einen Zielwert trifft; danach werden beide Richtungen zu einer gemeinsamen Verteilung *P* symmetrisiert.
-2. **Zielraum mit schweren Rändern**: im 2-D-Bild gilt dieselbe Idee mit einem **Student-t-Kern** statt der Gauß-Glocke. Weil er langsamer abfällt, dürfen sich mittlere Abstände im Bild
+2. **Zielraum mit Heavy Tails**: im 2-D-Bild gilt dieselbe Idee mit einem **Student-t-Kern** statt der Gauß-Glocke. Weil er langsamer abfällt, dürfen sich mittlere Abstände im Bild
    weiter voneinander entfernen als im Original - das löst das **Crowding-Problem** (zu wenig Platz für viele mittlere Abstände in nur 2 Dimensionen).
 3. **Optimierung**: die Punkte werden per Gradientenabstieg verschoben, bis die Verteilung *Q* des Bildes zu *P* passt (KL-Divergenz). Eine **Early-Exaggeration**-Phase (*P* ×12) bildet zuerst
    grobe Gruppen; ein zu großer Schritt (**Lernrate**) oder zu wenige **Iterationen** verderben das Ergebnis.
@@ -505,7 +505,7 @@ st.markdown("---")
 st.markdown("## 🌀 Das Crowding-Problem: Student-t gegen Gauß")
 st.caption(
     "Wenn die Fläche mehr als 2 Dimensionen hat (q ≥ 3), müssen mittlere Abstände in ein 2-D-Bild gezwängt werden - mit dem Gauß-Kern des ursprünglichen SNE staut sich alles in der Mitte, "
-    "der schwere Rand des Student-t-Kerns schafft Platz. Beide Kerne bei sonst gleichen Einstellungen:"
+    "die Heavy Tails des Student-t-Kerns schaffen Platz. Beide Kerne bei sonst gleichen Einstellungen:"
 )
 if kernel == "gauss":
     crowd = {"gauss": {"model": model, **metrics["tsne"], "kl": model.kl}, "student": {"model": analysis.alt, **metrics["alt"]}}
@@ -570,10 +570,10 @@ with st.expander("📐 Mathematische Formulierung"):
 | Symbol | Bedeutung |
 |---|---|
 | $x_i$, $y_i$ | Kennzahlen (z-Werte) bzw. Bildpunkt in der Ebene von Tour $i$ |
-| $p_{j|i}$, $p_{ij}$ | Wahrscheinlichkeit, dass Tour $i$ die Tour $j$ als Nachbarn wählt; symmetrisierte Fassung |
+| $p_{j\mid i}$, $p_{ij}$ | Wahrscheinlichkeit, dass Tour $i$ die Tour $j$ als Nachbarn wählt; symmetrisierte Fassung |
 | $\sigma_i$, $\mathrm{Perp}$ | Breite der Gauß-Glocke um Tour $i$; Perplexity, die effektive Nachbarzahl |
 | $q_{ij}$ | dieselbe Nachbarschaftswahrscheinlichkeit im Bild, mit Student-t-Kern (schwere Ränder) |
-| $\mathrm{KL}(P \Vert Q)$ | Abstand zwischen den Verteilungen $P$ und $Q$, die Zielfunktion der Optimierung |
+| $\mathrm{KL}(P \Vert Q)$ | KL-Divergenz zwischen den Verteilungen $P$ und $Q$, die Zielfunktion der Optimierung |
 | $k$, $U_i$, $r(i,j)$, $T$ | Nachbarzahl der Trustworthiness; falsche Nachbarn von Tour $i$ im Bild; Rang von $j$ unter den Nachbarn von $i$ im Original; Trustworthiness (1 heißt keine falschen Nachbarn) |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/tsne-erklaert.html#fachleute)
@@ -604,7 +604,7 @@ $$
 und in der ersten Phase $P \to 12\,P$ (**Early Exaggeration**).
 
 **Crowding-Problem.** In 2 Dimensionen gibt es weniger Platz für mittlere Abstände als in 12 - mit gleich schmalen Kernen in beiden Räumen zieht die Optimierung alle mittleren Punkte in die Mitte.
-Der schwere Rand des Student-t-Kerns ($\sim d^{-2}$ statt $e^{-d^2}$) lässt mittlere Abstände im Bild wachsen, ohne die KL-Divergenz stark zu erhöhen.
+Die Heavy Tails des Student-t-Kerns ($\sim d^{-2}$ statt $e^{-d^2}$) lassen mittlere Abstände im Bild wachsen, ohne die KL-Divergenz stark zu erhöhen.
 
 **Grenzen.** (1) *Keine globale Struktur*: KL misst Nachbarschaften; Abstände zwischen fernen Punkten (und Extremwerte) sind nicht Teil des Ziels. (2) *Kein Out-of-sample*: die Punkte $y_i$ sind freie Parameter,
 es gibt keine Abbildung $x \mapsto y$. (3) *Lokale Minima*: das Ergebnis hängt vom Start ab. (4) *Perplexity, Iterationen, Lernrate* sind zu wählen; (5) $O(n^2)$ Zeit und Speicher je Iteration in dieser exakten Variante.
