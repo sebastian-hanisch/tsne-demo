@@ -48,31 +48,31 @@ Die Perplexity ändert daran nichts (bei 5 %: R² 0.12 / 0.12 / 0.09 für Perple
 **Perplexity-Fenster** (gekrümmte Daten, 3 feste Seeds × 200 Touren, 500 Iterationen): R² 0.58 (3), 0.75 (5), **0.92 (10)**, 0.86 (20), 0.90 (30), 0.93 (50), 0.88 (80); Abstandstreue ferner Paare 0.00 (3), 0.26 (5), 0.65 (10), 0.61 (20), 0.59 (30),
 0.73 (50), 0.65 (80). Nur der Einbruch unterhalb von etwa 10 ist verlässlich, danach ist die Kurve flach und zackig – kein zweiter Einbruch bei großen Perplexitäten (siehe "Was nicht funktioniert hat").
 
-**Lernrate und Early Exaggeration:** Lernrate 2 … 50: R² 0.93–0.94; 200: 0.90; 1000: 0.26 (Seed 7; über die Seeds 7–10: 0.26 / 0.59 / 0.72 / 0.35); 5000: ≈ 0. Zu kleine Lernraten schaden bei 750 Iterationen nicht (die adaptiven Gains gleichen aus). Early Exaggeration 1: R² 0.86,
+**Lernrate und Early Exaggeration:** Lernrate 2 … 50: R² 0.93–0.94; 200: 0.90; 1000: 0.26 (Seed 7; über die Seeds 7–10: 0.26 / 0.59 / 0.72 / 0.35); 5000: ≈ 0. Kleine Lernraten bis hinab zu 2 schaden bei 750 Iterationen nicht. Early Exaggeration 1: R² 0.86,
 Abstandstreue ferner Paare **0.33** (bei 12: 0.69); 4: 0.69; 30: 0.61 – die Übertreibung sortiert zuerst die groben Gruppen, ohne sie geht globale Ordnung verloren.
 
 **Crowding** (Perplexity 30, Student-t / Gauß): q = 2: R² 0.93 / 0.95, Trustworthiness 0.99 / 0.98, KL 0.31 / 0.36 – kaum ein Unterschied, die Fläche passt in 2 Dimensionen; q = 3: R² 0.48 / 0.48, Trustworthiness 0.97 / 0.90,
 KL 0.51 / 0.82; q = 4: der Gauß-Kern **divergiert** schon in Iteration 96 (Early-Exaggeration-Phase; die KL ist dann rechnerisch unbeschränkt, die Anzeige deckelt bei etwa 700; Trustworthiness 0.53), Student-t bleibt stabil (R² 0.21, Trustworthiness 0.91, KL 0.80). Mit Lernrate 10 statt 50
 oder Early Exaggeration 4 statt 12 läuft der Gauß-Kern bei q = 4 durch (KL 1.03).
 
-**Stabilität** (vier zufällige Starts, Perplexity 30): q = 2 sauber – alle vier Läufe liefern dasselbe Bild (Procrustes-Abstand 0.00 zum PCA-Start); q = 3: R² 0.36–0.56, Procrustes-Abstand zum PCA-Start 0.46–0.81;
-q = 2 mit Rauschen 0.8: R² 0.73–0.79, Procrustes 0.21–0.51.
+**Stabilität** (vier zufällige Starts, Perplexity 30, Seed 7; Procrustes-Abstand jeweils zum ersten der vier Läufe): q = 2 sauber – alle vier Läufe liefern dasselbe Bild (0.00); q = 3: R² 0.36–0.51, Procrustes-Abstand 0.50–0.59;
+q = 2 mit Rauschen 0.8: R² 0.65–0.81, Procrustes-Abstand 0.35–0.91 (lokale Messung; bei q = 3 und bei Rauschen können die Werte zwischen Rechnern abweichen).
 
-**Out-of-sample** (letzte 20 % zurückgehalten, 6 feste Seeds): die Näherung (gewichteter Mittelwert der 10 nächsten Trainings-Touren – kein Teil von t-SNE) erreicht R² 0.65–0.95; beim Neu-Rechnen mit allen Touren
-verschieben sich die bereits eingebetteten um einen Procrustes-Abstand von 0.01–0.47. (LLE kann neue Touren über Rekonstruktionsgewichte einbetten: Median 0.94, siehe lle-demo.)
+**Out-of-sample** (letzte 20 % zurückgehalten, Seeds 7 bis 12, lokale Messung): die Näherung (gewichteter Mittelwert der 10 nächsten Trainings-Touren – kein Teil von t-SNE) erreicht R² 0.60–0.91; beim Neu-Rechnen mit allen Touren
+verschieben sich die bereits eingebetteten um einen Procrustes-Abstand von 0.01–0.49. (LLE kann neue Touren über Rekonstruktionsgewichte einbetten: Median 0.94, siehe lle-demo.)
 
 **Rechenzeit** (lokale Messung, 500 Iterationen, ein Lauf je n): n = 100: t-SNE 0.09 s, Isomap 3 ms, LLE 5 ms; n = 400: 3.1 s, 0.19 s, 0.05 s; **n = 600: 7 s, 0.6 s, 0.12 s** (PCA 0.2 ms) – t-SNE rechnet in jeder Iteration alle n² Paare.
 
 ## Modell und Verfahren
 
 - **Generator** (`tsne_scenario.py`): wortgleich aus pca-demo; latente Faktoren, 12 Merkmale in 4 Gruppen, Krümmung `κ·B·h(z)`, Rauschen, Sonderfahrten. t-SNE arbeitet immer auf z-Werten.
-- **t-SNE** (`tsne_algorithm.py`, numpy, ohne sklearn, exakte O(n²)-Variante): Gauß-Affinitäten mit Perplexity per Binärsuche über log β (alle Zeilen gleichzeitig), symmetrisiert; Student-t-Kern (oder Gauß-Kern für
-  das ursprüngliche SNE, um `exp(−d²)` gegen Unterlauf verschoben); Gradientenabstieg auf KL(P‖Q) mit Momentum 0.5 → 0.8, Gains (delta-bar-delta), Early Exaggeration ×12 für min(250, n_iter/4) Iterationen, Lernrate
+- **t-SNE** (`tsne_algorithm.py`, numpy, ohne sklearn, exakte O(n²)-Variante): Gauß-Affinitäten mit Perplexity per Binärsuche über log β (alle Zeilen gleichzeitig), symmetrisiert; Student-t-Kern (oder Gauß-Kern wie im
+  symmetrischen SNE, um `exp(−d²)` gegen Unterlauf verschoben); Gradientenabstieg auf KL(P‖Q) mit Momentum 0.5 → 0.8, Gains (delta-bar-delta), Early Exaggeration ×12 für min(250, n_iter/4) Iterationen, Lernrate
   `auto` = max(n/12/4, 50) (also 50 für alle n der Demo), PCA-Start auf Std 1e-4 oder zufällig (Start-Nummer entkoppelt vom Datensatz-Seed). Divergiert die Optimierung, wird der letzte endliche Stand
   eingefroren und gemeldet.
 - **Isomap** (`tsne_isomap.py`) und **LLE** (`tsne_lle.py`): wortgleich aus isomap-demo / lle-demo kopiert (nur Vergleichsverfahren, feste gute Einstellungen: k = 10 bzw. k = 14 mit Regularisierung 0.01).
 - **Auswertung** (`tsne_evaluation.py`): R² der wahren Faktoren aus den zwei Koordinaten per quadratischer Regression; Abstandstreue = Pearson-Korrelation der Paarabstände mit den Faktor-Paarabständen, getrennt für
-  die untere (nah) und obere Hälfte (fern) der wahren Abstände; Trustworthiness (Venna & Kaski, eigene Implementierung); KL-Divergenz; Procrustes-Abstand; Sweeps und Zeitmessung.
+  die untere (nah) und obere Hälfte (fern) der wahren Abstände; Trustworthiness (Maß M1 bei Kaski, Nikkilä, Oja, Venna, Törönen und Castrén, BMC Bioinformatics 4:48, 2003; eigene Implementierung); KL-Divergenz; Procrustes-Abstand; Sweeps und Zeitmessung.
 
 ## Was nicht funktioniert hat / Grenzen
 
@@ -81,10 +81,10 @@ verschieben sich die bereits eingebetteten um einen Procrustes-Abstand von 0.01�
 - **Zu kleine Lernrate ist kein Fehlerfall** (Lernrate 2 liefert bei 750 Iterationen dasselbe wie 50) – die Demo zeigt nur "zu hoch".
 - **Cluster-Modus verworfen:** die geplante Zusatzdatenmenge mit echten Clustern wurde nicht gebaut (Vehikel bleibt dieselbe Fläche); die fehlende globale Struktur zeigt sich stattdessen an den Sonderfahrten.
 - **Gleiche Implementierung wie sklearn nur bei gleichem Zeitplan und größerem n:** mit 300 Touren stimmen KL (0.3098) und Einbettung mit `sklearn.manifold.TSNE(method="exact")` überein; mit 120 Touren landen beide in
-  verschiedenen lokalen Minima (KL 0.21 gegen 0.30) – die Optimierung ist chaotisch. Der Test prüft deshalb nur den Fall mit 300 Touren.
+  verschiedenen lokalen Minima (KL 0.21 gegen 0.30). Der Test prüft deshalb nur den Fall mit 300 Touren.
 - **Gauß-Kern:** `exp(−d²)` lief bei weit gestreuten Punkten in den Unterlauf (NaN); jetzt verschoben. Mit Lernrate 2000 divergiert er trotzdem – die Demo meldet das statt abzustürzen.
 - **Grenzen (Text):** Achsen und Abstände im Bild haben keine feste Bedeutung; Clustergrößen und Abstände zwischen Clustern sollten nicht interpretiert werden. Der exakte O(n²)-Algorithmus ist auf ≈ 600 Touren
-  ausgelegt; größere Datensätze brauchen Näherungen (Barnes-Hut/FFT), die hier nicht gebaut sind.
+  ausgelegt; Näherungen für größere Datensätze sind hier nicht gebaut.
 
 ## Verifikation
 

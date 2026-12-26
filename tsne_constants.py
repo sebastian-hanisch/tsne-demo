@@ -42,7 +42,7 @@ DEFAULT_LR = 0.0
 DEFAULT_EXAGGERATION = 12
 EXAGGERATION_MIN, EXAGGERATION_MAX = 1, 30
 KERNELS = ("student", "gauss")
-KERNEL_LABELS = {"student": "Student-t (t-SNE)", "gauss": "Gauß (ursprüngliches SNE)"}
+KERNEL_LABELS = {"student": "Student-t (t-SNE)", "gauss": "Gauß (symmetrisches SNE)"}
 INITS = ("pca",) + tuple(f"random:{i}" for i in range(5))
 INIT_LABELS = {"pca": "PCA (deterministisch)", **{f"random:{i}": f"zufällig, Start {i + 1}" for i in range(5)}}
 DEFAULT_KERNEL, DEFAULT_INIT = "student", "pca"
@@ -88,7 +88,7 @@ PRESET_HELP = {
     "Perplexity zu klein": "Mit Perplexity 3 schaut jede Tour nur auf etwa drei Nachbarn: die Einbettung zerfällt in Fragmente (R² ≈ 0.59 statt 0.93, Abstandstreue ferner Paare 0.07).",
     "Zu wenige Iterationen": "Nach nur 50 Iterationen hat die Optimierung noch nicht konvergiert: die KL-Divergenz liegt bei etwa 0.49 statt 0.31 und das R² bei 0.64 - die KL-Kurve fällt noch steil.",
     "Lernrate zu hoch": "Mit Lernrate 2000 (statt automatisch 50) überschießen die Gradientenschritte: die Optimierung endet bei einer KL-Divergenz von 1.7 statt 0.31, R² fällt auf etwa 0.20 und die Trustworthiness auf 0.85. Das genaue R² schwankt bei großer Lernrate je nach Datensatz stark (0.2-0.5), die hohe KL-Divergenz nicht.",
-    "Gauß-Kern: Crowding": "Drei versteckte Faktoren, aber nur 2 Dimensionen zum Einbetten - mit dem Gauß-Kern des ursprünglichen SNE staut sich alles in der Mitte (Crowding): Trustworthiness 0.90 statt 0.97 mit Student-t, KL 0.82 statt 0.51.",
+    "Gauß-Kern: Crowding": "Drei versteckte Faktoren, aber nur 2 Dimensionen zum Einbetten - mit dem Gauß-Kern (symmetrisches SNE) staut sich alles in der Mitte (Crowding): Trustworthiness 0.90 statt 0.97 mit Student-t, KL 0.82 statt 0.51.",
 }
 PRESET_EXPECTED_BANDS = {
     "Gekrümmte Fläche: t-SNE entrollt": {"verdict": "tsne_wins", "r2": (0.88, 0.98), "r2_iso": (0.94, 1.0), "r2_pca": (0.4, 0.6), "far": (0.55, 0.8), "far_iso": (0.85, 1.0)},

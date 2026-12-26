@@ -25,7 +25,7 @@ def test_trustworthiness_matches_sklearn():
         assert abs(trustworthiness(X, embedding, 8) - sk_trustworthiness(X, embedding, n_neighbors=8)) < 1e-9
 
 
-def test_r2_quadratic_recovers_monotone_reparametrisations_and_rejects_noise():
+def test_r2_quadratic_recovers_quadratic_reparametrisations_and_rejects_noise():
     rng = np.random.default_rng(1)
     z = rng.standard_normal((200, 2))
     coords = np.column_stack([z[:, 0] + 0.3 * z[:, 0] ** 2, z[:, 1] + 0.2 * z[:, 1] ** 2])

@@ -188,7 +188,7 @@ with st.sidebar:
     )
     kernel = st.radio(
         "Zielraum-Kern", C.KERNELS, key="kernel_select", format_func=lambda k: C.KERNEL_LABELS[k],
-        help="Student-t ist t-SNE. Der Gauß-Kern ist das ursprüngliche (symmetrische) SNE: das Crowding-Problem tritt auf, sobald es mehr versteckte Faktoren als 2 gibt.",
+        help="Student-t ist t-SNE. Der Gauß-Kern entspricht dem symmetrischen SNE (das ursprüngliche SNE von Hinton & Roweis normiert zeilenweise). Mit mehr als 2 versteckten Faktoren wird das Crowding-Problem sichtbar.",
     )
     init = st.selectbox(
         "Initialisierung", C.INITS, key="init_select", format_func=lambda i: C.INIT_LABELS[i],
@@ -495,7 +495,7 @@ if st.session_state.get("oos_on"):
     st.caption(
         f"Sterne = zurückgehaltene Touren, mit der Näherung eingebettet: R² der wahren Faktoren **{oos['r2_test']:.2f}** für die neuen, {oos['r2_train']:.2f} für die Trainings-Touren. "
         f"Beim Neu-Rechnen mit allen Touren verschieben sich die Trainings-Touren um einen Procrustes-Abstand von **{oos['shift']:.2f}** (0 = unverändert). "
-        "Über 6 feste Seeds (Standardeinstellungen) lag das R² der Näherung zwischen 0.65 und 0.95, die Verschiebung zwischen 0.01 und 0.47."
+        "Über die Seeds 7 bis 12 (Standardeinstellungen, lokale Messung) lag das R² der Näherung zwischen 0.60 und 0.91, die Verschiebung zwischen 0.01 und 0.49."
     )
 
 st.markdown("---")
@@ -504,7 +504,7 @@ st.markdown("---")
 
 st.markdown("## 🌀 Das Crowding-Problem: Student-t gegen Gauß")
 st.caption(
-    "Wenn die Fläche mehr als 2 Dimensionen hat (q ≥ 3), müssen mittlere Abstände in ein 2-D-Bild gezwängt werden - mit dem Gauß-Kern des ursprünglichen SNE staut sich alles in der Mitte, "
+    "Wenn die Fläche mehr als 2 Dimensionen hat (q ≥ 3), müssen mittlere Abstände in ein 2-D-Bild gezwängt werden - mit dem Gauß-Kern (symmetrisches SNE) staut sich alles in der Mitte, "
     "die Heavy Tails des Student-t-Kerns schaffen Platz. Beide Kerne bei sonst gleichen Einstellungen:"
 )
 if kernel == "gauss":
@@ -592,7 +592,7 @@ Die Breite $\sigma_i$ wird per Binärsuche so bestimmt, dass die **Perplexity** 
 $p_{ij} = (p_{j|i} + p_{i|j}) / 2n$.
 
 **Affinitäten im Zielraum.** Für Bildpunkte $y_i \in \mathbb{R}^2$ mit Student-t-Kern (ein Freiheitsgrad):
-$q_{ij} = (1 + \lVert y_i - y_j \rVert^2)^{-1} \big/ \sum_{k \ne l} (1 + \lVert y_k - y_l \rVert^2)^{-1}$. Der ursprüngliche SNE-Kern ist $\exp(-\lVert y_i - y_j \rVert^2)$ (Gauß).
+$q_{ij} = (1 + \lVert y_i - y_j \rVert^2)^{-1} \big/ \sum_{k \ne l} (1 + \lVert y_k - y_l \rVert^2)^{-1}$. Symmetrisches SNE nimmt stattdessen den Gauß-Kern $\exp(-\lVert y_i - y_j \rVert^2)$; das ursprüngliche SNE (Hinton & Roweis, 2002) normiert zudem zeilenweise.
 
 **Zielfunktion und Gradient.** $\mathrm{KL}(P \Vert Q) = \sum_{i \ne j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$, minimiert per Gradientenabstieg mit
 
@@ -610,7 +610,7 @@ Die Heavy Tails des Student-t-Kerns ($\sim d^{-2}$ statt $e^{-d^2}$) lassen mitt
 es gibt keine Abbildung $x \mapsto y$. (3) *Lokale Minima*: das Ergebnis hängt vom Start ab. (4) *Perplexity, Iterationen, Lernrate* sind zu wählen; (5) $O(n^2)$ Zeit und Speicher je Iteration in dieser exakten Variante.
 Die Achsen und Abstände im Bild haben keine feste Bedeutung; Clustergrößen und Abstände zwischen Clustern sollten nicht interpretiert werden.
 
-**Trustworthiness** (Venna & Kaski, 2001): $T = 1 - \frac{2}{nk(2n - 3k - 1)} \sum_i \sum_{j \in U_i} (r(i,j) - k)$ mit $U_i$ = Nachbarn in der Einbettung, die im Originalraum keine sind, und $r(i,j)$ ihrem Originalrang.
+**Trustworthiness** (Maß $M_1$ bei Kaski, Nikkilä, Oja, Venna, Törönen & Castrén, 2003): $T = 1 - \frac{2}{nk(2n - 3k - 1)} \sum_i \sum_{j \in U_i} (r(i,j) - k)$ mit $U_i$ = Nachbarn in der Einbettung, die im Originalraum keine sind, und $r(i,j)$ ihrem Originalrang.
 **Abstandstreue** = Pearson-Korrelation der Paarabstände der 2-D-Einbettung mit den Paarabständen der wahren Faktoren (nah/fern: untere/obere Hälfte der wahren Abstände).
 **Procrustes-Abstand**: $1 - (\sum s_i)^2$ mit $s_i$ den Singulärwerten von $A^\top B$ nach Zentrierung und Normierung beider Einbettungen (wie `scipy.spatial.procrustes`).
 

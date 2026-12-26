@@ -141,7 +141,7 @@ def build_out_of_sample(train_embedding, train_color, test_embedding, test_color
 
 
 def build_crowding(student, gauss, color):
-    fig = make_subplots(rows=1, cols=2, subplot_titles=("Student-t-Kern (t-SNE)", "Gauß-Kern (ursprüngliches SNE)"))
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("Student-t-Kern (t-SNE)", "Gauß-Kern (symmetrisches SNE)"))
     for col, emb in enumerate((student, gauss), start=1):
         fig.add_trace(go.Scatter(x=emb[:, 0], y=emb[:, 1], mode="markers", hoverinfo="skip", showlegend=False,
                                  marker=dict(color=color, colorscale="Viridis", size=6, line=dict(width=0.3, color="white"))), row=1, col=col)

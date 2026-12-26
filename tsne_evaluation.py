@@ -1,10 +1,10 @@
 """Auswertung: findet t-SNE die wahren Faktoren zurück - und was geht dabei verloren? Alle Kennzahlen werden am Datensatz gemessen; die wahren latenten Faktoren z sind bekannt
 (Lieferrouten-Erzeugung, inkl. Sonderfahrten). t-SNE, Isomap, LLE (Vergleichsverfahren mit ihren guten Einstellungen) und PCA werden mit denselben Messungen bewertet.
 
-- **R² der wahren Faktoren**: Rekonstruktion von z aus den zwei Koordinaten per quadratischer Regression (monotone Umparametrisierungen werden nicht bestraft).
+- **R² der wahren Faktoren**: Rekonstruktion von z aus den zwei Koordinaten per quadratischer Regression (erkannt wird nur, was eine quadratische Funktion der zwei Koordinaten beschreiben kann).
 - **Abstandstreue** (gesamt / nahe Paare / ferne Paare): Pearson-Korrelation der Paarabstände in der Einbettung mit den Paarabständen der wahren Faktoren; "nah" = untere Hälfte der
   wahren Paarabstände, "fern" = obere Hälfte. t-SNE erhält Nachbarschaften, keine Abstände zwischen fernen Regionen.
-- **Trustworthiness** (Venna & Kaski): bleiben Nachbarn Nachbarn?
+- **Trustworthiness** (Maß M1 bei Kaski u. a. 2003): bleiben Nachbarn Nachbarn?
 - **KL-Divergenz** KL(P‖Q): das eigene Optimierungsziel von t-SNE."""
 
 import time
@@ -20,8 +20,8 @@ from tsne_scenario import generate_dataset
 
 
 def trustworthiness(X_high, X_low, n_neighbors=C.TRUST_NEIGHBORS):
-    """Trustworthiness (Venna & Kaski, 2001): Anteil der Nachbarn im Einbettungsraum, die auch im Originalraum echte Nachbarn sind, mit
-    Rang-Strafe für eingeschleppte Fremde. 1 = perfekt. Eigene Implementierung, gegen sklearn geprüft (nur im Test)."""
+    """Trustworthiness (Maß M1 bei Kaski u. a. 2003): 1 minus die skalierten Rang-Strafen für Nachbarn im Einbettungsraum,
+    die im Originalraum keine sind. 1 = perfekt. Eigene Implementierung, gegen sklearn geprüft (nur im Test)."""
     n = len(X_high)
     k = n_neighbors
     d_high = np.linalg.norm(X_high[:, None, :] - X_high[None, :, :], axis=-1)

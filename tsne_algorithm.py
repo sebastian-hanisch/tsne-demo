@@ -2,7 +2,7 @@
 
 1. **Affinitäten im Hochdimensionalen**: je Tour i eine Gauß-Verteilung über alle anderen Touren, p_j|i ∝ exp(−‖x_i − x_j‖² · β_i). Die Breite β_i = 1/(2σ_i²) wird per Binärsuche so
    gewählt, dass die **Perplexität** 2^H(P_i) einen Zielwert trifft - die "effektive Zahl der Nachbarn". Symmetrisiert: p_ij = (p_j|i + p_i|j) / (2n).
-2. **Zielraum**: q_ij ∝ (1 + ‖y_i − y_j‖²)⁻¹ (Student-t mit einem Freiheitsgrad, schwere Ränder). Optional `kernel="gauss"`: q_ij ∝ exp(−‖y_i − y_j‖²) - das ursprüngliche symmetrische SNE,
+2. **Zielraum**: q_ij ∝ (1 + ‖y_i − y_j‖²)⁻¹ (Student-t mit einem Freiheitsgrad, schwere Ränder). Optional `kernel="gauss"`: q_ij ∝ exp(−‖y_i − y_j‖²) - wie im symmetrischen SNE,
    das das **Crowding-Problem** zeigt (in wenigen Dimensionen ist zu wenig Platz für die vielen mittleren Abstände, alles wird zusammengedrückt).
 3. **Optimierung**: Gradientenabstieg auf KL(P ‖ Q) mit Momentum, adaptiven Gains (delta-bar-delta) und **Early Exaggeration** (P × 12 in der ersten Phase). Wie in scikit-learn:
    Momentum 0.5 -> 0.8, Lernrate `auto` = max(n / Exaggeration / 4, 50), PCA-Initialisierung auf Std 1e-4.
